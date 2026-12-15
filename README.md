@@ -1,8 +1,8 @@
 # RAG
 
-A small retrieval-augmented generation setup I put together to learn how the pieces fit. Everything runs locally: no API keys.
+Local hybrid RAG: Chroma dense search + BM25 fused with RRF, cross-encoder reranking, and answers from a local Qwen3 via Ollama. Compares recursive vs semantic chunking with recall@k/MRR, latency, refusal and LLM-as-judge faithfulness evals. Everything runs locally: no API keys.
 
-It loads some text files and a PDF from `data/`, chunks them, embeds them with `all-MiniLM-L6-v2`, and stores them in Chroma. Retrieval is hybrid: dense search plus BM25, merged with reciprocal rank fusion, with an optional cross-encoder reranker. Answers come from Qwen running in Ollama, with numbered source citations.
+It loads some text files and a PDF from `data/`, chunks them, embeds them with `all-MiniLM-L6-v2`, and stores them in Chroma. Answers come with numbered source citations.
 
 ```mermaid
 flowchart LR
@@ -55,6 +55,12 @@ The reranker retrieves 20 candidates and keeps the top k.
 
 Measured on a laptop with an RTX 4090 Laptop GPU (16 GB). Qwen runs fully on the GPU through Ollama (5.6 GB). The embedding model and the reranker were limited to CPU use. Reranking is where the retrieval time goes: it adds about 0.6 s per query in exchange for the jump in recall@1 from 0.27 to 0.50, and would be much faster on the GPU.
 
+**Answer quality** (hybrid pipeline, strict prompt)
+
+- **Refusals:** 5 of 5 questions the documents can't answer (Django, PostgreSQL, the World Cup...) got "I don't know based on the provided documents." With the original prompt it answered some out-of-scope questions from its own knowledge, such as the capital of Australia.
+- **Faithfulness:** an LLM judge splits each answer into claims and checks each one against the retrieved context. 19 of 21 answers were fully supported, and 71 of 76 claims (93%). One question was refused because its answer chunk wasn't retrieved.
+- **Where it fails:** for the lambda question the right chunk wasn't retrieved, and Qwen answered from its own knowledge anyway (0 of 4 claims supported). The judge is the same Qwen model that writes the answers, so these numbers are a rough signal rather than an independent score.
+
 ## Setup
 
 Python 3.10.
@@ -73,7 +79,7 @@ PYTHONPATH=src python -m rag "How do Python decorators work?"
 
 ## Layout
 
-- `notebook/main.ipynb`: the full walkthrough and all experiments (chunking comparison, evaluation, reranking).
+- `notebook/main.ipynb`: the full walkthrough and all experiments (chunking comparison, retrieval eval, reranking, latency, refusals, faithfulness).
 - `src/rag/`: the same code as importable modules.
   - `ingestion.py`: loads `.txt` and `.pdf` files.
   - `chunking.py`: recursive and semantic chunking.
