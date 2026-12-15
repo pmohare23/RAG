@@ -6,15 +6,23 @@ It loads some text files and a PDF from `data/`, chunks them, embeds them with `
 
 ```mermaid
 flowchart LR
-    A[txt / pdf] --> B[Chunking<br/>recursive or semantic]
-    B --> C[Embeddings<br/>all-MiniLM-L6-v2]
-    C --> D[(Chroma)]
-    B --> E[BM25]
-    D --> F[Hybrid retrieval<br/>RRF fusion]
-    E --> F
-    F --> G[Cross-encoder<br/>reranker]
-    G --> H[Qwen3 8B<br/>via Ollama]
-    H --> I[Answer + citations]
+    A[txt / pdf] --> R[Recursive chunking]
+    A --> S[Semantic chunking]
+
+    R --> RE[Embeddings<br/>all-MiniLM-L6-v2]
+    RE --> RD[(Chroma<br/>documents)]
+    R --> BM[BM25]
+    RD --> HY[Hybrid retrieval<br/>RRF fusion]
+    BM --> HY
+
+    S --> SE[Embeddings<br/>all-MiniLM-L6-v2]
+    SE --> SD[(Chroma<br/>documents_semantic)]
+    SD --> DE[Dense retrieval]
+
+    HY --> RR[Cross-encoder<br/>reranker]
+    DE --> RR
+    RR --> LLM[Qwen3 8B<br/>via Ollama]
+    LLM --> ANS[Answer + citations]
 ```
 
 ## Results
