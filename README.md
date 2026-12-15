@@ -77,6 +77,16 @@ Then either open `notebook/main.ipynb` and run the cells top to bottom, or ask a
 PYTHONPATH=src python -m rag "How do Python decorators work?"
 ```
 
+## Demo
+
+A small web UI on semantic chunks + dense retrieval + reranker + Qwen, the setup with the best recall@5, showing the answer and its sources. It reads the `documents_semantic` collection, so run the notebook once first:
+
+```bash
+./run_demo.sh
+```
+
+Then open the URL it prints (normally http://127.0.0.1:7860). The script starts Ollama if it isn't already running.
+
 ## Layout
 
 - `notebook/main.ipynb`: the full walkthrough and all experiments (chunking comparison, retrieval eval, reranking, latency, refusals, faithfulness).
@@ -87,6 +97,7 @@ PYTHONPATH=src python -m rag "How do Python decorators work?"
   - `retrieval.py`: dense, BM25 and hybrid retrievers, and reranking.
   - `generation.py`: prompt, context building and the Ollama call.
   - `evaluation.py`: the eval set, recall@k and MRR.
+  - `app.py`: the Gradio demo.
 
 ## Notes
 
