@@ -44,7 +44,6 @@ The reranker retrieves 20 candidates and keeps the top k.
 - **Semantic chunking gives smaller, more focused chunks.** 574 chunks with a median of 414 characters, against 364 chunks with a median of 944 for the recursive splitter. On six sample queries it sent about 34% less context to the LLM with similar or better recall.
 - **BM25 hurts on paraphrased questions until the reranker cleans up.** Without reranking, hybrid scores below dense-only on this set because the questions avoid the source's wording. With reranking, hybrid has the best MRR.
 - **The set is small.** One question is worth 0.045, so differences of one or two questions are within noise.
-- **Three questions are missed by every setup at k=5:** dropout, mutable default arguments and virtual environments. These are the next thing to look at: either the answer chunk never reaches the candidate list, or the reranker drops it.
 
 ## Setup
 
