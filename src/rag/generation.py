@@ -6,8 +6,9 @@ import ollama
 LLM_MODEL = "qwen3:8b"
 
 SYSTEM_PROMPT = (
-    "You are a helpful assistant. Answer the question using ONLY the provided context. "
-    "If the answer is not in the context, say you don't know. "
+    "Answer the question using ONLY the provided context. "
+    "Do not use outside knowledge, even if you know the answer. "
+    "If the context does not contain the answer, reply only: \"I don't know based on the provided documents.\" "
     "Cite the sources you used as [1], [2], ... matching the context numbers."
 )
 

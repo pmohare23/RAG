@@ -45,6 +45,16 @@ The reranker retrieves 20 candidates and keeps the top k.
 - **BM25 hurts on paraphrased questions until the reranker cleans up.** Without reranking, hybrid scores below dense-only on this set because the questions avoid the source's wording. With reranking, hybrid has the best MRR.
 - **The set is small.** One question is worth 0.045, so differences of one or two questions are within noise.
 
+**Latency** (hybrid + reranker pipeline)
+
+| Stage | Mean | Median | Runs |
+|---|---|---|---|
+| Hybrid retrieval (20 candidates) | 22 ms | 17 ms | 22 |
+| Reranking (20 → 5) | 633 ms | 627 ms | 22 |
+| Answer generation (Qwen3 8B) | 2.0 s | 2.3 s | 5 |
+
+Measured on a laptop with an RTX 4090 Laptop GPU (16 GB). Qwen runs fully on the GPU through Ollama (5.6 GB). The embedding model and the reranker were limited to CPU use. Reranking is where the retrieval time goes: it adds about 0.6 s per query in exchange for the jump in recall@1 from 0.27 to 0.50, and would be much faster on the GPU.
+
 ## Setup
 
 Python 3.10.
