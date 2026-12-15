@@ -2,6 +2,8 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+*.lock
+*.toml
 
 # rebuilt by the notebook
 data/vector_store/
